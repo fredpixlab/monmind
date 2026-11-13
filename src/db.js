@@ -74,10 +74,15 @@ export const ALIAS_MEMBRE = {
 
 // Tous les tags-cibles d'un espace « intelligent » : son propre `tag`
 // (posé au semis) UNION les alias runtime ci-dessus, le tout normalisé.
+// Un espace créé à la main n'a pas de `tag` : son TITRE en tient lieu (même
+// convention que mymind, « le nom de l'espace EST le tag ») → l'espace
+// « Cartoon » regroupe toutes les cartes taggées cartoon, pas seulement les
+// cartes épinglées. Singulier/pluriel confondus (cartoon == cartoons).
 export function ciblesEspace(espace) {
   if (!espace) return []
-  const brut = [espace.tag || '', ALIAS_MEMBRE[espace.titre] || ''].join(',')
-  return brut.split(',').map(normTag).filter(Boolean)
+  const brut = [espace.tag || espace.titre || '', ALIAS_MEMBRE[espace.titre] || ''].join(',')
+  const cibles = brut.split(',').map(normTag).filter(Boolean)
+  return [...new Set(cibles.flatMap(c => c.endsWith('s') ? [c, c.slice(0, -1)] : [c, c + 's']))]
 }
 
 // Une carte est-elle membre de cet espace ? Par tag (un des cibles/alias) OU
