@@ -858,6 +858,8 @@ body {
 .focus-extrait { font-size: 15px; line-height: 1.6; color: var(--encre-2); margin: 0 0 12px;
   display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 .focus-source { font-size: 12px; color: var(--encre-3); margin: 0; }
+.focus-type { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--encre-3); margin: 0 0 10px; }
 .focus-note { font-family: var(--serif); font-size: 22px; line-height: 1.5; margin: 0; white-space: pre-wrap; }
 
 .seren-actions { display: flex; gap: 22px; }

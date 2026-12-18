@@ -1456,12 +1456,28 @@ function LigneCorbeille({ carte, duree, onRestaurer, onPurger }) {
 }
 
 // --- Serendipity : une carte mise en avant, Oublier / Garder -----
+// Chaque type doit produire QUELQUE CHOSE : une carte sans contenu rendu
+// s'écrase à zéro de hauteur et la scène paraît vide (vidéo, PDF, image dont
+// la vignette n'est pas en local…).
 function CarteFocus({ carte }) {
   const src = useSrcImage(carte)
   const image = src || (carte.type === 'lien' ? carte.apercu : null)
+  const media = carte.type === 'image' || carte.type === 'video' || carte.type === 'pdf'
+  const libelleMedia = carte.type === 'video' ? 'Vidéo' : carte.type === 'pdf' ? 'PDF' : 'Image'
   return (
     <div className="focus-carte">
-      {carte.type === 'image' && src && <img className="focus-image" src={src} alt="" />}
+      {media && src && carte.type !== 'video' && <img className="focus-image" src={src} alt="" />}
+      {carte.type === 'video' && src && (
+        <div className="media-poster"><img className="focus-image" src={src} alt="" /><span className="play-badge">▶</span></div>
+      )}
+      {media && (!src || carte.titre || carte.texte) && (
+        <div className="focus-corps">
+          {!src && <p className="focus-type">{libelleMedia}</p>}
+          {(carte.titre || carte.texte)
+            ? <p className="focus-extrait">{carte.titre || carte.texte}</p>
+            : !src && <p className="focus-source">Aperçu indisponible hors ligne</p>}
+        </div>
+      )}
       {carte.type === 'lien' && (
         <>
           {image && <img className="focus-apercu" src={image} alt=""
@@ -1474,7 +1490,7 @@ function CarteFocus({ carte }) {
         </>
       )}
       {carte.type === 'note' && (
-        <div className="focus-corps"><p className="focus-note">{carte.texte}</p></div>
+        <div className="focus-corps"><p className="focus-note">{carte.texte || carte.titre || 'Note vide'}</p></div>
       )}
     </div>
   )
@@ -2158,7 +2174,9 @@ export default function App() {
   // Serendipity : tire ~10 cartes au hasard et les met en avant une à une.
   // (Sur le contenu PUBLIC : la sérendipité ne fait jamais surgir de carte privée.)
   function lancerSerendipity() {
-    const a = [...contenuPublic]
+    // On écarte les cartes sans rien à montrer (vides, notes réduites à une
+    // image non importée) : elles donnaient une scène vide.
+    const a = contenuPublic.filter(c => !estCarteVide(c) && !estNoteImageManquante(c))
     for (let i = a.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1))
       ;[a[i], a[j]] = [a[j], a[i]]
