@@ -1459,13 +1459,13 @@ function LigneCorbeille({ carte, duree, onRestaurer, onPurger }) {
 // Chaque type doit produire QUELQUE CHOSE : une carte sans contenu rendu
 // s'écrase à zéro de hauteur et la scène paraît vide (vidéo, PDF, image dont
 // la vignette n'est pas en local…).
-function CarteFocus({ carte }) {
+function CarteFocus({ carte, onOuvrir }) {
   const src = useSrcImage(carte)
   const image = src || (carte.type === 'lien' ? carte.apercu : null)
   const media = carte.type === 'image' || carte.type === 'video' || carte.type === 'pdf'
   const libelleMedia = carte.type === 'video' ? 'Vidéo' : carte.type === 'pdf' ? 'PDF' : 'Image'
   return (
-    <div className="focus-carte">
+    <div className="focus-carte cliquable" onClick={() => onOuvrir?.(carte, src)}>
       {media && src && carte.type !== 'video' && <img className="focus-image" src={src} alt="" />}
       {carte.type === 'video' && src && (
         <div className="media-poster"><img className="focus-image" src={src} alt="" /><span className="play-badge">▶</span></div>
@@ -1496,7 +1496,7 @@ function CarteFocus({ carte }) {
   )
 }
 
-function VueSerendipity({ file, idx, ghosts, onGarder, onOublier, onRecommencer }) {
+function VueSerendipity({ file, idx, ghosts, onGarder, onOublier, onRecommencer, onOuvrir }) {
   const carte = idx < file.length ? file[idx] : undefined
   // Saute automatiquement les cartes déjà disparues (oubliées/supprimées).
   useEffect(() => {
@@ -1522,7 +1522,7 @@ function VueSerendipity({ file, idx, ghosts, onGarder, onOublier, onRecommencer 
         {ghosts.map((g, i) => <div className={'nuee n' + i} key={g.id}><Vignette carte={g} /></div>)}
       </div>
       <div className="seren-scene">
-        <div className="seren-carte" key={carte.id}><CarteFocus carte={carte} /></div>
+        <div className="seren-carte" key={carte.id}><CarteFocus carte={carte} onOuvrir={onOuvrir} /></div>
         <div className="seren-actions">
           <button className="seren-bouton" onClick={onOublier}>Oublier</button>
           <button className="seren-bouton garder" onClick={onGarder}>Garder</button>
@@ -2127,7 +2127,7 @@ export default function App() {
   const naviguer = useCallback(delta => {
     if (!cartes || !cartes.length) return
     setOuverte(o => {
-      if (!o) return o
+      if (!o || o.depuisSeren) return o
       const i = cartes.findIndex(c => c.id === o.carte.id)
       if (i < 0) return o
       const j = i + delta
@@ -2413,6 +2413,7 @@ export default function App() {
               onGarder={serenGarder}
               onOublier={serenOublier}
               onRecommencer={lancerSerendipity}
+              onOuvrir={(carte, src) => setOuverte({ carte, src, depuisSeren: true })}
             />
           )
         )}

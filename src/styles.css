@@ -851,6 +851,8 @@ body {
   background: var(--carte); border-radius: 18px; box-shadow: var(--ombre-xl);
   overflow: hidden; max-height: 56vh; overflow-y: auto;
 }
+.focus-carte.cliquable { cursor: pointer; transition: transform .15s, box-shadow .15s; }
+.focus-carte.cliquable:hover { transform: translateY(-2px); }
 .focus-image { display: block; width: 100%; height: auto; }
 .focus-apercu { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; }
 .focus-corps { padding: 26px 30px 30px; }
