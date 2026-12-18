@@ -307,6 +307,14 @@ body {
   align-items: center; justify-content: center; gap: 14px; text-align: center;
   color: #fff; padding: 20px; text-shadow: 0 1px 4px hsla(0,0%,0%,.6);
 }
+/* Sans aperçu (PDF, vidéo illisible sans vignette), le message est posé sur un
+   cadre vide de taille nulle : on lui donne une vraie surface. */
+.dc-video-poster:not(:has(.dc-image-nue)) {
+  width: min(460px, 82vw); aspect-ratio: 4 / 3;
+  background: hsla(0, 0%, 100%, .07); border: 1px solid hsla(0, 0%, 100%, .12);
+  border-radius: 16px; box-shadow: 0 16px 40px hsla(0, 0%, 0%, .3);
+}
+.dc-video-msg .dc-pdf-nom { font-size: 15px; opacity: .8; margin: -6px 0 4px; word-break: break-word; }
 .dc-video-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .dc-video-actions .bouton-principal { text-decoration: none; }
 .bouton-lien {

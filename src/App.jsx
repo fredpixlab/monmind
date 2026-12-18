@@ -815,6 +815,7 @@ function Detail({ carte, src, espaces = [], tousTags = [], fermer, onModif, onSu
               {image && <img className="dc-image-nue" src={image} alt="" />}
               <div className="dc-video-msg">
                 <p>Document PDF</p>
+                {carte.titre && <p className="dc-pdf-nom">{carte.titre}</p>}
                 <div className="dc-video-actions">
                   {carte.driveMediaId && (
                     <a className="bouton-principal" target="_blank" rel="noreferrer"
